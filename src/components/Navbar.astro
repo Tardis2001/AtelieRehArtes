@@ -1,95 +1,118 @@
 ---
-// src/components/Navbar.astro
+import { whatsappUrl } from "../utils/whatsapp";
+
 const navItems = [
-  { name: 'Início', href: '/' },
-  { name: 'Minhas Peças', href: '/pecas' },
-  { name: 'Minha História', href: '/sobre' },
-  { name: 'Encomendas', href: '/contato' },
+  { name: "Peças", href: "#products" },
+  { name: "Como encomendar", href: "#como-pedir" },
+  { name: "A artesã", href: "#sobre" },
 ];
+
+const contactUrl = whatsappUrl(
+  "Olá, Renata! Conheci o Ateliê Reh Artes pelo site e gostaria de saber mais sobre as peças.",
+);
 ---
 
-<header id="navbar" class="bg-blue-50/80 backdrop-blur-md text-blue-950 sticky left-0 right-0 top-0 z-50 border-b border-blue-100 transition-transform duration-300 ease-in-out">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-20">
-      
-      <div class="shrink-0">
-        <a href="/" class="text-2xl font-dela-gothic font-bold tracking-wide text-blue-900 hover:text-blue-800 transition">
-          Ateliê Reh Artes <span class="text-xs font-lato tracking-normal font-normal text-blue-600 block -mt-0.5">Artesanato & Pintura em Tecido</span>
-        </a>
-      </div>
+<header class="sticky top-0 z-50 border-b border-plum/10 bg-cream/95 backdrop-blur-md">
+  <div class="mx-auto flex min-h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+    <a href="#inicio" class="min-w-0 text-ink no-underline" aria-label="Ateliê Reh Artes, início">
+      <span class="block font-display text-xl font-bold tracking-tight sm:text-2xl">Ateliê Reh Artes</span>
+      <span class="mt-0.5 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted">Feito à mão, com afeto</span>
+    </a>
 
-      <nav class="hidden md:flex space-x-8">
-        {navItems.map((item) => (
-          <a 
-            href={item.href} 
-            class="text-sm font-medium text-blue-900/80 hover:text-blue-950 hover:underline underline-offset-4 decoration-blue-500 transition-all duration-200"
-          >
-            {item.name}
-          </a>
-        ))}
-      </nav>
-
-      <div class="flex md:hidden">
-        <button
-          type="button"
-          id="mobile-menu-button"
-          class="inline-flex items-center justify-center p-2 rounded-md text-blue-800 hover:bg-blue-100 focus:outline-none"
-          aria-controls="mobile-menu"
-          aria-expanded="false"
-        >
-          <span class="sr-only">Abrir menu</span>
-          <svg class="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-          </svg>
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <div class="hidden md:hidden bg-blue-50 border-b border-blue-100" id="mobile-menu">
-    <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
       {navItems.map((item) => (
         <a
           href={item.href}
-          class="block px-3 py-2 rounded-md text-base font-medium text-blue-900 hover:bg-blue-100 transition"
+          class="text-sm font-bold text-ink/75 transition-colors hover:text-plum-dark"
         >
           {item.name}
         </a>
       ))}
-    </div>
+    </nav>
+
+    <a
+      href={contactUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="button-primary hidden min-h-11 px-5 text-sm md:inline-flex"
+    >
+      Falar no WhatsApp
+    </a>
+
+    <button
+      type="button"
+      id="mobile-menu-button"
+      class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-plum-dark md:hidden"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      aria-label="Abrir menu"
+    >
+      <span class="menu-icon" aria-hidden="true">
+        <span class="menu-icon__line menu-icon__line--top"></span>
+        <span class="menu-icon__line menu-icon__line--middle"></span>
+        <span class="menu-icon__line menu-icon__line--bottom"></span>
+      </span>
+    </button>
   </div>
+
+  <nav
+    id="mobile-menu"
+    class="mobile-menu border-t border-plum/10 bg-cream px-5 md:hidden"
+    data-open="false"
+    aria-label="Navegação móvel"
+    aria-hidden="true"
+    inert
+  >
+    <div class="mobile-menu__inner mx-auto flex max-w-7xl flex-col gap-1 py-4">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="rounded-xl px-3 py-3 text-sm font-bold text-ink hover:bg-lilac"
+        >
+          {item.name}
+        </a>
+      ))}
+      <a
+        href={contactUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="button-primary mt-2 inline-flex"
+      >
+        Fazer uma encomenda
+      </a>
+    </div>
+  </nav>
 </header>
 
 <script>
-  const menuButton = document.getElementById('mobile-menu-button');
-  const mobileMenu = document.getElementById('mobile-menu');
+  const menuButton = document.querySelector<HTMLButtonElement>("#mobile-menu-button");
+  const mobileMenu = document.querySelector<HTMLElement>("#mobile-menu");
 
   if (menuButton && mobileMenu) {
-    menuButton.addEventListener('click', () => {
-      const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
-      menuButton.setAttribute('aria-expanded', !isExpanded ? 'true' : 'false');
-      mobileMenu.classList.toggle('hidden');
-    });
-  }
-  const navbar = document.getElementById('navbar');
-  let lastScrollY = window.scrollY;
+    const closeMenu = () => {
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Abrir menu");
+      mobileMenu.dataset.open = "false";
+      mobileMenu.setAttribute("aria-hidden", "true");
+      mobileMenu.setAttribute("inert", "");
+    };
 
-  if (navbar) {
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
+    menuButton.addEventListener("click", () => {
+      const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!isExpanded));
+      menuButton.setAttribute("aria-label", isExpanded ? "Abrir menu" : "Fechar menu");
+      mobileMenu.dataset.open = String(!isExpanded);
+      mobileMenu.setAttribute("aria-hidden", String(isExpanded));
 
-      const isMobileMenuOpen = mobileMenu && !mobileMenu.classList.contains('hidden');
-
-      if (!isMobileMenuOpen) {
-        if (currentScrollY > lastScrollY && currentScrollY > 80) {
-          navbar.classList.add('-translate-y-full');
-        } else {
-          navbar.classList.remove('-translate-y-full');
-        }
+      if (isExpanded) {
+        mobileMenu.setAttribute("inert", "");
+      } else {
+        mobileMenu.removeAttribute("inert");
       }
+    });
 
-      lastScrollY = currentScrollY;
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
     });
   }
 </script>

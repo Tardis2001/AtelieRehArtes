@@ -1,62 +1,73 @@
 ---
+import { whatsappUrl } from "../utils/whatsapp";
+
+const contactUrl = whatsappUrl(
+  "Olá, Renata! Gostaria de conhecer as peças artesanais do Ateliê Reh Artes.",
+);
 ---
 
-<section
-  class="relative bg-[url('/Hero.jpeg')] object-contain text-blue-950 overflow-hidden min-h-[80vh] flex items-center"
->
-  <div class="absolute min-w-screen min-h-full backdrop-blur-sm bg-black/30">
-  </div>
-  <div
-    class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 z-10 w-full"
-  >
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-      <div class="text-left max-w-xl mx-auto lg:mx-0">
-        <div
-          class="inline-flex items-center gap-1.5 px-3 font-dela-gothic py-1 rounded-full bg-blue-100 border border-blue-200 text-xs font-medium text-blue-800 mb-6"
-        >
-          100% Feito à Mão com Carinho
-        </div>
-        <div class="py-1 px-3 bg-blue-100 rounded-lg">
-        <h1
-          class="text-4xl sm:text-5xl font-dela-gothic font-bold tracking-tight text-blue-950 leading-[1.2]"
-        >
-          Kits e necessaires artesanais que organizam a tua rotina com afeto
-        </h1>
+<section id="inicio" class="relative overflow-hidden bg-cream">
+  <div class="pointer-events-none absolute -left-32 top-12 size-80 rounded-full bg-lilac/70 blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -bottom-36 right-1/3 size-80 rounded-full bg-rose/40 blur-3xl" aria-hidden="true"></div>
 
-        <p
-          class="mt-6 text-base sm:text-lg text-blue-800 leading-relaxed font-lato"
-        >
-          No Ateliê Reh Artes, transformamos tecidos em peças exclusivas e estruturadas. O cuidado único do feito à mão feito especialmente para ti
-        </p>
-        </div>
-        <div class="mt-8 flex flex-col sm:flex-row gap-4">
-          <a
-            href="#products"
-            class="px-8 py-3.5 text-sm font-semibold font-lato text-white bg-blue-800 hover:bg-blue-900 rounded-full shadow-md hover:shadow-lg transition-all duration-200 text-center"
-          >
-            Ver Peças
-          </a>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_0.95fr] lg:gap-16 lg:py-20">
+    <div class="relative z-10 max-w-2xl">
+      <span class="inline-flex items-center gap-2 rounded-full border border-plum/15 bg-paper/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em] text-plum-dark">
+        <span class="size-2 rounded-full bg-plum" aria-hidden="true"></span>
+        Artesanato e pintura em tecido
+      </span>
 
-          <!-- <a
-            href="#encomendas"
-            class="px-8 py-3.5 text-sm font-semibold font-lato bg-blue-50 text-blue-800 hover:bg-blue-100/80 border border-blue-800/40 rounded-full transition-all duration-200 text-center"
-          >
-            Encomenda Personalizada
-          </a> -->
-        </div>
+      <h1 class="mt-6 font-display text-[2.7rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl lg:text-[4.25rem]">
+        Peças feitas à mão para <span class="text-plum">guardar afeto</span> no dia a dia.
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-8 text-muted sm:text-xl">
+        Conheça bolsas, nécessaires, toalhas e kits pintados e confeccionados com carinho pela Renata.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href={contactUrl} target="_blank" rel="noopener noreferrer" class="button-primary inline-flex">
+          Quero encomendar
+          <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2a9.9 9.9 0 0 0-8.51 15l-1.05 3.83 3.92-1.03A9.93 9.93 0 1 0 12.04 2Zm0 18.06c-1.48 0-2.93-.4-4.19-1.17l-.3-.18-2.33.61.62-2.27-.2-.32A8.14 8.14 0 1 1 12.04 20.06Zm4.47-6.1c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.13-1.05-.39-2-.1-.74-.71-1.24-1.59-1.39-1.84-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.4-.42-.55-.43h-.47c-.17 0-.44.06-.67.32-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.72 4.31 3.81.6.26 1.07.41 1.43.52.6.19 1.15.16 1.58.1.48-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3Z" />
+          </svg>
+        </a>
+        <a href="#products" class="button-secondary">Explorar as peças</a>
       </div>
 
-      <!-- <div class="relative flex justify-center lg:justify-end">
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-muted">
+        <span class="inline-flex items-center gap-2">
+          <svg class="size-4 text-plum" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.78-9.38a.75.75 0 0 0-1.06-1.06L9 11.28 7.28 9.56a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.06 0l4.25-4.25Z" clip-rule="evenodd" />
+          </svg>
+          Pintura feita à mão
+        </span>
+        <span class="inline-flex items-center gap-2">
+          <svg class="size-4 text-plum" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M3.17 4.22A8 8 0 0 1 16.83 4.2l.17.19a8 8 0 0 1-.17 11.4l-.17.16-5.77 4.94a1.37 1.37 0 0 1-1.78 0l-5.77-4.94a8 8 0 0 1-.17-11.4l.17-.17Zm6.83 9.03a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Z" clip-rule="evenodd" />
+          </svg>
+          Feita pela artesã
+        </span>
+      </div>
+    </div>
 
-        <div class="relative p-3 rounded-3xl max-w-md w-full overflow-hidden">
- 
-          <img 
-            src="https://placehold.co/600x400" 
-            alt="Trabalho manual com linhas de crochê" 
-            class="rounded-2xl w-full h-87.5 object-cover hover:scale-105 transition-transform duration-500"
-          />
+    <div class="relative mx-auto w-full max-w-xl lg:mx-0 lg:justify-self-end">
+      <div class="absolute -right-4 -top-4 h-full w-full rounded-[2rem] border border-plum/15 sm:-right-6 sm:-top-6" aria-hidden="true"></div>
+      <div class="relative overflow-hidden rounded-[2rem] bg-lilac shadow-[0_24px_70px_-35px_rgba(51,44,54,0.42)]">
+        <img
+          src="/Hero.jpeg"
+          alt="Bancada do Ateliê Reh Artes com tecidos, linhas e materiais de pintura"
+          width="1329"
+          height="1011"
+          fetchpriority="high"
+          class="aspect-[1.18] w-full object-cover"
+        />
+        <div class="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/60 bg-paper/90 p-4 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6 sm:right-6 sm:p-5">
+          <p class="font-display text-lg font-bold text-ink sm:text-xl">Um pedacinho do ateliê</p>
+          <p class="mt-1 text-sm leading-6 text-muted">É aqui que cada ideia ganha cor, tecido e personalidade.</p>
         </div>
-      </div> -->
+      </div>
+      <div class="absolute -bottom-6 -left-5 hidden size-20 items-center justify-center rounded-full border-[6px] border-cream bg-rose font-display text-3xl text-plum-dark sm:flex" aria-hidden="true">✿</div>
     </div>
   </div>
 </section>
