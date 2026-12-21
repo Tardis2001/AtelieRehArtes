@@ -1,14 +1,85 @@
 ---
-import MainLayout from "../layout/MainLayout.astro";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
-import Products from "../components/Products.astro";
-import HowToOrder from "../components/HowToOrder.astro";
+import '../styles/global.css';
+import profileImage from "../assets/profile.png";
+import { whatsappUrl } from "../utils/whatsapp";
+
+// Edite aqui os links das redes sociais.
+const instagramUrl = "https://www.instagram.com/renatasantos.atelie";
+const facebookUrl = "https://www.facebook.com/share/1EPXeqLmPo/";
+const whatsappLink = whatsappUrl("Olá, Renata! Vim pelo link da bio e gostaria de conversar sobre as peças.");
+
+const iconAttrs = 'viewBox="0 0 24 24" class="size-5 shrink-0" aria-hidden="true"';
+const strokeAttrs = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+
+const icons = {
+  bag: `<svg ${iconAttrs} ${strokeAttrs}><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+  whatsapp: `<svg ${iconAttrs} fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.51 15l-1.05 3.83 3.92-1.03A9.93 9.93 0 1 0 12.04 2Zm0 18.06c-1.48 0-2.93-.4-4.19-1.17l-.3-.18-2.33.61.62-2.27-.2-.32A8.14 8.14 0 1 1 12.04 20.06Zm4.47-6.1c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.13-1.05-.39-2-.1-.74-.71-1.24-1.59-1.39-1.84-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.4-.42-.55-.43h-.47c-.17 0-.44.06-.67.32-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.72 4.31 3.81.6.26 1.07.41 1.43.52.6.19 1.15.16 1.58.1.48-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.48-.3Z"/></svg>`,
+  instagram: `<svg ${iconAttrs} ${strokeAttrs}><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>`,
+  facebook: `<svg ${iconAttrs} fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+};
+
+const links = [
+  { label: "Conheça as peças", href: "/produtos", icon: icons.bag, description: "Bolsas, kits e toalhas pintados à mão", variant: "primary" },
+  { label: "WhatsApp", href: whatsappLink, icon: icons.whatsapp, description: "Fale direto com a Renata", variant: "secondary", external: true },
+  { label: "Instagram", href: instagramUrl, icon: icons.instagram, description: "Acompanhe os novos trabalhos", variant: "secondary", external: true },
+  { label: "Facebook", href: facebookUrl, icon: icons.facebook, description: "Veja o ateliê no Facebook", variant: "secondary", external: true },
+];
 ---
 
-<MainLayout>
-  <Hero />
-  <Products />
-  <HowToOrder />
-  <About />
-</MainLayout>
+<!doctype html>
+<html class="scroll-smooth" lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Ateliê Reh Artes: peças artesanais pintadas à mão pela Renata. Conheça as peças e fale pelo WhatsApp." />
+    <meta name="theme-color" content="#fbf8f3" />
+    <title>Ateliê Reh Artes | Links</title>
+  </head>
+  <body>
+    <main class="relative min-h-screen overflow-hidden bg-cream">
+      <div class="pointer-events-none absolute -left-32 top-12 size-80 rounded-full bg-lilac/70 blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-36 right-0 size-80 rounded-full bg-rose/40 blur-3xl" aria-hidden="true"></div>
+
+      <div class="relative mx-auto flex min-h-screen w-full max-w-md flex-col items-center px-5 py-14 sm:py-20">
+        <img
+          src={profileImage.src}
+          alt="Renata, artesã do Ateliê Reh Artes"
+          width={profileImage.width}
+          height={profileImage.height}
+          class="size-28 rounded-full border-4 border-paper object-cover shadow-[0_18px_40px_-20px_rgba(51,44,54,0.5)] sm:size-32"
+        />
+
+        <h1 class="mt-6 text-center font-display text-3xl font-semibold tracking-tight text-ink">Ateliê Reh Artes</h1>
+        <p class="mt-2 text-center text-xs font-bold uppercase tracking-[0.16em] text-muted">Feito à mão, com afeto</p>
+        <p class="mt-4 text-center text-base leading-7 text-muted">
+          Peças pintadas e confeccionadas pela Renata.
+        </p>
+
+        <nav class="mt-8 flex w-full flex-col gap-2" aria-label="Links do ateliê">
+          {links.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+              class={
+                link.variant === "primary"
+                  ? "group flex w-full flex-col items-center justify-center rounded-2xl bg-plum px-4 py-2.5 text-center text-white no-underline shadow-[0_14px_30px_-18px_rgba(92,64,94,0.8)] transition hover:-translate-y-0.5 hover:bg-plum-dark"
+                  : "group flex w-full flex-col items-center justify-center rounded-2xl border border-plum/15 bg-paper/90 px-4 py-2.5 text-center text-ink no-underline shadow-[0_12px_28px_-22px_rgba(51,44,54,0.5)] transition hover:-translate-y-0.5 hover:border-plum/40"
+              }
+            >
+              <span class="inline-flex items-center gap-2">
+                <span set:html={link.icon} class="inline-flex" />
+                <span class="text-sm font-bold">{link.label}</span>
+              </span>
+              <span class={link.variant === "primary" ? "mt-0.5 text-xs text-white/80" : "mt-0.5 text-xs text-muted"}>{link.description}</span>
+            </a>
+          ))}
+        </nav>
+
+        <p class="mt-auto pt-12 text-center text-xs text-muted">&copy; {new Date().getFullYear()} Ateliê Reh Artes</p>
+      </div>
+    </main>
+  </body>
+</html>
