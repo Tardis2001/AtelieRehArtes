@@ -18,9 +18,10 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
 
     <div class="grid gap-6 md:grid-cols-3 md:gap-5 xl:gap-7">
       {produtos.map((produto) => {
-        const { nome, descricao, imagem, alt } = produto.data;
+        const { nome, descricao, imagem, alt, mensagemWhatsapp } = produto.data;
         const productUrl = whatsappUrl(
-          `Olá, Renata! Vi no site a peça "${nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
+          mensagemWhatsapp ??
+            `Olá, Renata! Vi no site a peça "${nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
         );
 
         return (
@@ -34,9 +35,6 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
                 loading="lazy"
                 class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
-              <span class="absolute left-4 top-4 rounded-full border border-white/70 bg-paper/90 px-3 py-1.5 text-xs font-bold text-plum-dark backdrop-blur-sm">
-                Feito à mão
-              </span>
             </div>
 
             <div class="flex grow flex-col p-5 sm:p-6">
@@ -46,7 +44,7 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
                 href={productUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="button-secondary mt-5 w-full"
+                class="button-secondary button-compact mt-4 w-full"
                 aria-label={`Consultar sobre ${nome} pelo WhatsApp`}
               >
                 Consultar esta peça

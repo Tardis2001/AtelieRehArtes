@@ -92,6 +92,12 @@ button {
   background: white;
 }
 
+.button-compact {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+}
+
 .menu-icon {
   display: grid;
   width: 1.25rem;

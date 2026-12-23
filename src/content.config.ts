@@ -10,6 +10,7 @@ const produtos = defineCollection({
       descricao: z.string(),
       imagem: image(),
       alt: z.string(),
+      mensagemWhatsapp: z.string().optional(),
       ordem: z.number().default(0),
       publicado: z.boolean().default(true),
     }),

@@ -34,3 +34,7 @@ content:
       - name: publicado
         label: Publicado
         type: boolean
+      - name: mensagemWhatsapp
+        label: Mensagem do botão "Consultar esta peça"
+        type: text
+        description: Texto que será enviado para a Renata no WhatsApp quando o cliente clicar no botão. Se ficar vazio, o site usa uma mensagem padrão com o nome da peça.
