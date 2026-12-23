@@ -1,29 +1,9 @@
 ---
-import imagemBolsa from "../assets/BolsaEditadaEloah.jpg";
-import imagemKit from "../assets/KitEloah.jpg";
-import imagemToalhinha from "../assets/ToalhinhaEloahEditada.jpg";
+import { getCollection } from "astro:content";
 import { whatsappUrl } from "../utils/whatsapp";
 
-const produtos = [
-  {
-    nome: "Bolsas",
-    description: "Bolsas artesanais com pintura em tecido e detalhes que deixam cada criação especial.",
-    image: imagemBolsa,
-    alt: "Bolsa infantil lilás pintada à mão com nuvens, arco-íris e o nome Eloah",
-  },
-  {
-    nome: "Kits personalizados",
-    description: "Conjuntos coordenados para presentear ou acompanhar momentos importantes.",
-    image: imagemKit,
-    alt: "Kit infantil coordenado com bolsa, toalha e acessórios pintados à mão",
-  },
-  {
-    nome: "Toalhas",
-    description: "Toalhas decoradas com pintura artesanal, cores suaves e acabamento delicado.",
-    image: imagemToalhinha,
-    alt: "Toalha lilás decorada à mão com arco-íris, nuvem e detalhes bordados",
-  },
-];
+const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
+  .sort((a, b) => a.data.ordem - b.data.ordem);
 ---
 
 <section id="products" class="bg-paper py-20 sm:py-24">
@@ -38,18 +18,19 @@ const produtos = [
 
     <div class="grid gap-6 md:grid-cols-3 md:gap-5 xl:gap-7">
       {produtos.map((produto) => {
+        const { nome, descricao, imagem, alt } = produto.data;
         const productUrl = whatsappUrl(
-          `Olá, Renata! Vi no site a peça "${produto.nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
+          `Olá, Renata! Vi no site a peça "${nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
         );
 
         return (
           <article data-reveal class="product-card group flex flex-col overflow-hidden rounded-[1.75rem] border border-plum/10 bg-cream shadow-[0_12px_35px_-28px_rgba(51,44,54,0.5)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-30px_rgba(51,44,54,0.35)]">
             <div class="relative overflow-hidden bg-lilac">
               <img
-                src={produto.image.src}
-                alt={produto.alt}
-                width={produto.image.width}
-                height={produto.image.height}
+                src={imagem.src}
+                alt={alt}
+                width={imagem.width}
+                height={imagem.height}
                 loading="lazy"
                 class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
@@ -59,14 +40,14 @@ const produtos = [
             </div>
 
             <div class="flex grow flex-col p-5 sm:p-6">
-              <h3 class="font-display text-xl font-bold text-ink">{produto.nome}</h3>
-              <p class="mt-2 grow text-sm leading-6 text-muted">{produto.description}</p>
+              <h3 class="font-display text-xl font-bold text-ink">{nome}</h3>
+              <p class="mt-2 grow text-sm leading-6 text-muted">{descricao}</p>
               <a
                 href={productUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="button-secondary mt-5 w-full"
-                aria-label={`Consultar sobre ${produto.nome} pelo WhatsApp`}
+                aria-label={`Consultar sobre ${nome} pelo WhatsApp`}
               >
                 Consultar esta peça
                 <svg class="ml-1 size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
