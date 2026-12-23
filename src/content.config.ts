@@ -11,6 +11,8 @@ const produtos = defineCollection({
       imagem: image(),
       alt: z.string(),
       mensagemWhatsapp: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      preco: z.number().optional(),
       ordem: z.number().default(0),
       publicado: z.boolean().default(true),
     }),

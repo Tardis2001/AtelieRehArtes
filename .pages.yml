@@ -34,6 +34,15 @@ content:
       - name: publicado
         label: Publicado
         type: boolean
+      - name: preco
+        label: Preço (R$)
+        type: number
+        description: Valor da peça em reais. Deixe vazio se a peça não tiver preço fixo.
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+        description: Palavras para filtrar as peças no catálogo, por exemplo bolsa, kit ou presente.
       - name: mensagemWhatsapp
         label: Mensagem do botão "Consultar esta peça"
         type: text

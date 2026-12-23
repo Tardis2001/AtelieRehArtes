@@ -6,6 +6,12 @@ import { whatsappUrl } from "../utils/whatsapp";
 const produtos = (await getCollection("produtos", ({ data }) => data.publicado)).sort((a, b) =>
   a.data.nome.localeCompare(b.data.nome, "pt-BR"),
 );
+
+const normalizarAtributo = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const tagsDisponiveis = [...new Set(produtos.flatMap((produto) => produto.data.tags))].sort((a, b) =>
+  a.localeCompare(b, "pt-BR"),
+);
 ---
 
 <MainLayout>
@@ -23,20 +29,117 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
         <p class="text-center text-base text-muted">Nenhuma peça publicada no momento.</p>
       ) : (
         <>
-          <div class="relative mx-auto mb-10 max-w-md">
-            <input
-              id="catalogo-busca"
-              type="search"
-              placeholder=" "
-              autocomplete="off"
-              class="peer w-full rounded-2xl border border-plum/30 bg-cream px-4 py-3.5 text-sm text-ink focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20"
-            />
-            <label
-              for="catalogo-busca"
-              class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 rounded-md bg-cream px-1 text-sm text-muted transition-all duration-200 peer-focus:-top-1 peer-focus:text-xs peer-focus:font-bold peer-focus:text-plum peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs"
+          <div class="mx-auto mb-4 flex max-w-2xl items-center gap-3">
+            <div class="relative min-w-0 flex-1">
+              <input
+                id="catalogo-busca"
+                type="search"
+                placeholder=" "
+                autocomplete="off"
+                class="peer w-full rounded-2xl border border-plum/30 bg-cream px-4 py-2 text-sm text-ink focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20"
+              />
+              <label
+                for="catalogo-busca"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 rounded-md bg-cream px-1 text-sm text-muted transition-all duration-200 peer-focus:-top-1 peer-focus:text-xs peer-focus:font-bold peer-focus:text-plum peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs"
+              >
+                Pesquisar peças, ex.: bolsa, kit, toalha
+              </label>
+            </div>
+
+            {tagsDisponiveis.length > 0 && (
+              <button
+                id="filtro-abrir"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="filtro-painel"
+                class="inline-flex shrink-0 items-center gap-2 rounded-2xl border border-plum/30 bg-cream px-4 py-2 text-sm font-bold text-ink hover:border-plum/60"
+              >
+                <svg viewBox="0 0 20 20" class="size-4" fill="currentColor" aria-hidden="true">
+                  <path d="M3 5a1 1 0 0 1 1-1h12a1 1 0 0 1 .8 1.6L12 11v4a1 1 0 0 1-.55.9l-2 1A1 1 0 0 1 8 16v-5L3.2 5.6A1 1 0 0 1 3 5Z" />
+                </svg>
+                Filtros
+                <span id="filtro-contador" class="hidden min-w-5 rounded-full bg-plum px-1.5 text-center text-xs text-white">0</span>
+              </button>
+            )}
+          </div>
+
+          {tagsDisponiveis.length > 0 && (
+            <div
+              id="filtro-painel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="filtro-titulo"
+              class="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+              hidden
+              data-tags-disponiveis={JSON.stringify(tagsDisponiveis)}
             >
-              Pesquisar peças, ex.: bolsa, kit, toalha
-            </label>
+              <div class="w-full max-w-sm rounded-[1.75rem] bg-cream p-6 shadow-[0_30px_60px_-30px_rgba(51,44,54,0.6)]">
+                <div class="flex items-center justify-between">
+                  <h2 id="filtro-titulo" class="text-sm font-bold uppercase tracking-[0.16em] text-ink">Filtro</h2>
+                  <button
+                    id="filtro-fechar"
+                    type="button"
+                    aria-label="Fechar filtro"
+                    class="inline-flex size-8 items-center justify-center rounded-full text-ink hover:bg-lilac"
+                  >
+                    <svg viewBox="0 0 20 20" class="size-4" fill="currentColor" aria-hidden="true">
+                      <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="relative mt-5">
+                  <input
+                    id="tags-input"
+                    type="text"
+                    role="combobox"
+                    placeholder=" "
+                  autocomplete="off"
+                  aria-expanded="false"
+                  aria-controls="tags-lista"
+                  aria-autocomplete="list"
+                  class="peer w-full rounded-2xl border border-plum/30 bg-paper px-4 py-2 text-sm text-ink focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20"
+                  />
+                  <label
+                    for="tags-input"
+                    class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 rounded-md bg-paper px-1 text-sm text-muted transition-all duration-200 peer-focus:-top-1 peer-focus:text-xs peer-focus:font-bold peer-focus:text-plum peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs"
+                  >
+                    Buscar tag
+                  </label>
+                  <ul
+                    id="tags-lista"
+                    role="listbox"
+                    aria-label="Tags disponíveis"
+                    hidden
+                    class="absolute left-0 right-0 z-10 mt-2 max-h-48 overflow-auto rounded-2xl border border-plum/20 bg-cream p-1.5 shadow-[0_18px_40px_-20px_rgba(51,44,54,0.45)]"
+                  ></ul>
+                </div>
+
+                <div id="tags-selecionadas-bloco" class="mt-6" hidden>
+                  <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Selecionadas</h3>
+                  <ul id="tags-selecionadas" class="mt-3 flex flex-wrap gap-2"></ul>
+                </div>
+
+                <div class="mt-6">
+                  <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Tags</h3>
+                  <div id="tags-pilulas" class="mt-3 flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-3">
+                  <button id="filtro-limpar" type="button" class="text-sm font-bold text-plum-dark underline-offset-4 hover:underline">
+                    Limpar
+                  </button>
+                  <button id="filtro-aplicar" type="button" class="button-primary button-compact px-4">Aplicar</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div id="busca-campos" role="group" aria-label="Pesquisar por" class="mx-auto mb-10 flex max-w-2xl flex-wrap items-center justify-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Pesquisar por</span>
+            <button type="button" data-campo="ambos" aria-pressed="true" class="rounded-full bg-plum px-4 py-2 text-sm font-bold text-white">Nome e descrição</button>
+            <button type="button" data-campo="nome" aria-pressed="false" class="rounded-full border border-plum/25 px-4 py-2 text-sm font-bold text-ink hover:border-plum/60">Nome</button>
+            <button type="button" data-campo="descricao" aria-pressed="false" class="rounded-full border border-plum/25 px-4 py-2 text-sm font-bold text-ink hover:border-plum/60">Descrição</button>
           </div>
 
           <div id="catalogo-grid" class="grid gap-6 md:grid-cols-3 md:gap-5 xl:gap-7">
@@ -50,7 +153,9 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
               return (
                 <article
                   class="catalogo-item product-card group flex flex-col overflow-hidden rounded-[1.75rem] border border-plum/10 bg-cream shadow-[0_12px_35px_-28px_rgba(51,44,54,0.5)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-30px_rgba(51,44,54,0.35)]"
-                  data-busca={`${nome} ${descricao}`}
+                  data-nome={normalizarAtributo(nome)}
+                  data-descricao={normalizarAtributo(descricao)}
+                  data-tags={produto.data.tags.map((tag) => tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).join("|")}
                 >
                   <div class="relative overflow-hidden bg-lilac">
                     <img
@@ -99,6 +204,9 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
   // 3 colunas x 3 linhas por página.
   const POR_PAGINA = 9;
 
+  const ICONE_TAG =
+    '<svg viewBox="0 0 20 20" class="size-3.5 shrink-0" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2A2.5 2.5 0 0 0 2 4.5v4.79a2.5 2.5 0 0 0 .73 1.77l7.5 7.5a2.5 2.5 0 0 0 3.54 0l4.46-4.46a2.5 2.5 0 0 0 0-3.54l-7.5-7.5A2.5 2.5 0 0 0 9.29 2H4.5Zm2.25 4.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z" clip-rule="evenodd" /></svg>';
+
   const normalizar = (texto: string) =>
     texto
       .normalize("NFD")
@@ -110,12 +218,41 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
   const paginacao = document.querySelector<HTMLElement>("#catalogo-paginacao");
   const vazio = document.querySelector<HTMLElement>("#catalogo-vazio");
 
+  const painel = document.querySelector<HTMLElement>("#filtro-painel");
+  const botaoAbrir = document.querySelector<HTMLButtonElement>("#filtro-abrir");
+  const botaoFechar = document.querySelector<HTMLButtonElement>("#filtro-fechar");
+  const botaoLimpar = document.querySelector<HTMLButtonElement>("#filtro-limpar");
+  const botaoAplicar = document.querySelector<HTMLButtonElement>("#filtro-aplicar");
+  const contador = document.querySelector<HTMLElement>("#filtro-contador");
+  const tagInput = document.querySelector<HTMLInputElement>("#tags-input");
+  const tagLista = document.querySelector<HTMLUListElement>("#tags-lista");
+  const listaSelecionadas = document.querySelector<HTMLUListElement>("#tags-selecionadas");
+  const blocoSelecionadas = document.querySelector<HTMLElement>("#tags-selecionadas-bloco");
+  const pilulas = document.querySelector<HTMLElement>("#tags-pilulas");
+
   if (busca && paginacao && vazio && itens.length > 0) {
     let paginaAtual = 1;
+    let campoBusca: "ambos" | "nome" | "descricao" = "ambos";
+
+    // Tags escolhidas no filtro. O item aparece se tiver qualquer uma delas.
+    const tagsDisponiveis: string[] = JSON.parse(painel?.dataset.tagsDisponiveis ?? "[]");
+    const selecionadas: string[] = [];
+    let opcoes: string[] = [];
+    let indiceAtivo = -1;
+    let listaAberta = false;
 
     const itensFiltrados = () => {
       const termo = normalizar(busca.value.trim());
-      return itens.filter((item) => !termo || normalizar(item.dataset.busca ?? "").includes(termo));
+      const tagsSelecionadas = selecionadas.map(normalizar);
+      return itens.filter((item) => {
+        const tagsDoItem = (item.dataset.tags ?? "").split("|");
+        const combinaTag = tagsSelecionadas.length === 0 || tagsSelecionadas.some((t) => tagsDoItem.includes(t));
+        const noNome = (item.dataset.nome ?? "").includes(termo);
+        const naDescricao = (item.dataset.descricao ?? "").includes(termo);
+        const combinaBusca =
+          !termo || (campoBusca === "nome" ? noNome : campoBusca === "descricao" ? naDescricao : noNome || naDescricao);
+        return combinaTag && combinaBusca;
+      });
     };
 
     const desenharPaginacao = (totalPaginas: number) => {
@@ -160,11 +297,239 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
       desenharPaginacao(totalPaginas);
     };
 
+    // Contador no botão "Filtros" e pílulas marcadas.
+    const atualizarEstadoFiltro = () => {
+      if (contador) {
+        contador.textContent = String(selecionadas.length);
+        contador.classList.toggle("hidden", selecionadas.length === 0);
+      }
+      pilulas?.querySelectorAll<HTMLButtonElement>("[data-tag]").forEach((pilula) => {
+        const ativa = selecionadas.map(normalizar).includes(pilula.dataset.tag ?? "");
+        pilula.setAttribute("aria-pressed", String(ativa));
+        pilula.className = `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition ${ativa ? "border-plum bg-plum text-white" : "border-plum/30 bg-cream text-ink hover:border-plum/60"}`;
+      });
+    };
+
+    // Lista de tags selecionadas, cada uma com X para remover.
+    const desenharSelecionadas = () => {
+      if (!listaSelecionadas || !blocoSelecionadas) return;
+      listaSelecionadas.innerHTML = "";
+      selecionadas.forEach((tag) => {
+        const item = document.createElement("li");
+        item.className = `inline-flex items-center gap-1.5 rounded-full border py-1 pl-2.5 pr-1 text-sm font-semibold border-plum/30 bg-cream text-ink`;
+        item.innerHTML = ICONE_TAG;
+        item.append(document.createTextNode(tag));
+
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.setAttribute("aria-label", `Remover tag ${tag}`);
+        remover.className = "ml-0.5 inline-flex size-5 items-center justify-center rounded-full hover:bg-black/10";
+        remover.innerHTML =
+          '<svg viewBox="0 0 20 20" class="size-3.5" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>';
+        remover.addEventListener("click", () => removerTag(tag));
+
+        item.append(remover);
+        listaSelecionadas.append(item);
+      });
+      blocoSelecionadas.hidden = selecionadas.length === 0;
+    };
+
+    // Pílulas com todas as tags, para marcar com um clique.
+    const desenharPilulas = () => {
+      if (!pilulas) return;
+      pilulas.innerHTML = "";
+      tagsDisponiveis.forEach((tag) => {
+        const pilula = document.createElement("button");
+        pilula.type = "button";
+        pilula.innerHTML = ICONE_TAG;
+        pilula.append(document.createTextNode(tag));
+        pilula.dataset.tag = normalizar(tag);
+        pilula.addEventListener("click", () => {
+          const chave = normalizar(tag);
+          if (selecionadas.map(normalizar).includes(chave)) {
+            removerTag(tag);
+          } else {
+            adicionarTag(tag);
+          }
+        });
+        pilulas.append(pilula);
+      });
+    };
+
+    // Lista de sugestões do campo de busca de tags.
+    const atualizarLista = () => {
+      if (!tagInput || !tagLista) return;
+      const termo = normalizar(tagInput.value.trim());
+      const jaSelecionadas = selecionadas.map(normalizar);
+      opcoes = tagsDisponiveis.filter(
+        (tag) => !jaSelecionadas.includes(normalizar(tag)) && normalizar(tag).includes(termo),
+      );
+
+      tagLista.innerHTML = "";
+      opcoes.forEach((tag, i) => {
+        const opcao = document.createElement("li");
+        opcao.id = `tag-opcao-${i}`;
+        opcao.setAttribute("role", "option");
+        opcao.setAttribute("aria-selected", "false");
+        opcao.textContent = tag;
+        opcao.className = "cursor-pointer rounded-xl px-4 py-2 text-sm text-ink hover:bg-lilac";
+        // mousedown evita que o input perca o foco antes do clique.
+        opcao.addEventListener("mousedown", (evento) => {
+          evento.preventDefault();
+          adicionarTag(tag);
+        });
+        tagLista.append(opcao);
+      });
+
+      indiceAtivo = -1;
+      tagInput.removeAttribute("aria-activedescendant");
+      const mostrar = listaAberta && opcoes.length > 0;
+      tagLista.hidden = !mostrar;
+      tagInput.setAttribute("aria-expanded", String(mostrar));
+    };
+
+    const destacarOpcao = () => {
+      if (!tagInput || !tagLista) return;
+      tagLista.querySelectorAll<HTMLElement>('[role="option"]').forEach((opcao, i) => {
+        const ativa = i === indiceAtivo;
+        opcao.setAttribute("aria-selected", String(ativa));
+        opcao.classList.toggle("bg-lilac", ativa);
+        if (ativa) tagInput.setAttribute("aria-activedescendant", opcao.id);
+      });
+    };
+
+    const adicionarTag = (tag: string) => {
+      if (!selecionadas.map(normalizar).includes(normalizar(tag))) {
+        selecionadas.push(tag);
+      }
+      if (tagInput) tagInput.value = "";
+      listaAberta = false;
+      paginaAtual = 1;
+      sincronizar();
+    };
+
+    const removerTag = (tag: string) => {
+      const indice = selecionadas.findIndex((t) => normalizar(t) === normalizar(tag));
+      if (indice !== -1) selecionadas.splice(indice, 1);
+      paginaAtual = 1;
+      sincronizar();
+    };
+
+    const sincronizar = () => {
+      desenharSelecionadas();
+      atualizarEstadoFiltro();
+      atualizarLista();
+      atualizar();
+    };
+
+    const abrirPainel = () => {
+      if (!painel || !tagInput) return;
+      painel.hidden = false;
+      document.body.style.overflow = "hidden";
+      tagInput.focus();
+    };
+
+    const fecharPainel = () => {
+      if (!painel) return;
+      painel.hidden = true;
+      document.body.style.overflow = "";
+      listaAberta = false;
+      atualizarLista();
+      botaoAbrir?.focus();
+    };
+
+    botaoAbrir?.addEventListener("click", abrirPainel);
+    botaoFechar?.addEventListener("click", fecharPainel);
+    botaoAplicar?.addEventListener("click", fecharPainel);
+    botaoLimpar?.addEventListener("click", () => {
+      selecionadas.length = 0;
+      paginaAtual = 1;
+      sincronizar();
+    });
+
+    painel?.addEventListener("click", (evento) => {
+      // Clique no fundo escuro fecha o painel.
+      if (evento.target === painel) fecharPainel();
+    });
+
+    if (tagInput && tagLista && painel) {
+      tagInput.addEventListener("focus", () => {
+        listaAberta = true;
+        atualizarLista();
+      });
+
+      tagInput.addEventListener("input", () => {
+        listaAberta = true;
+        atualizarLista();
+      });
+
+      tagInput.addEventListener("keydown", (evento) => {
+        if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
+          evento.preventDefault();
+          if (!listaAberta) {
+            listaAberta = true;
+            atualizarLista();
+          }
+          if (opcoes.length === 0) return;
+          const total = opcoes.length;
+          indiceAtivo =
+            evento.key === "ArrowDown" ? (indiceAtivo + 1) % total : indiceAtivo <= 0 ? total - 1 : indiceAtivo - 1;
+          destacarOpcao();
+        } else if (evento.key === "Enter") {
+          if (listaAberta && opcoes.length > 0) {
+            evento.preventDefault();
+            adicionarTag(opcoes[indiceAtivo >= 0 ? indiceAtivo : 0]);
+          }
+        } else if (evento.key === "Escape") {
+          // Primeiro fecha a lista de sugestões; depois o painel.
+          if (listaAberta) {
+            listaAberta = false;
+            atualizarLista();
+          } else {
+            fecharPainel();
+          }
+        } else if (evento.key === "Backspace" && tagInput.value === "" && selecionadas.length > 0) {
+          removerTag(selecionadas[selecionadas.length - 1]);
+        }
+      });
+
+      painel.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape" && document.activeElement !== tagInput) fecharPainel();
+      });
+    }
+
     busca.addEventListener("input", () => {
       paginaAtual = 1;
       atualizar();
     });
 
-    atualizar();
+    // Escolha em que campo a busca de texto procura.
+    const botoesCampo = Array.from(document.querySelectorAll<HTMLButtonElement>("#busca-campos [data-campo]"));
+    botoesCampo.forEach((botao) => {
+      botao.addEventListener("click", () => {
+        campoBusca = (botao.dataset.campo as "ambos" | "nome" | "descricao") ?? "ambos";
+        botoesCampo.forEach((outro) => {
+          const ativo = outro === botao;
+          outro.setAttribute("aria-pressed", String(ativo));
+          outro.className = ativo
+            ? "rounded-full bg-plum px-4 py-2 text-sm font-bold text-white"
+            : "rounded-full border border-plum/25 px-4 py-2 text-sm font-bold text-ink hover:border-plum/60";
+        });
+        paginaAtual = 1;
+        atualizar();
+      });
+    });
+
+    // Clicar fora do campo "Buscar tag" só recolhe a lista de sugestões.
+    document.addEventListener("click", (evento) => {
+      const alvo = evento.target as Node;
+      if (tagInput && tagLista && listaAberta && !tagInput.contains(alvo) && !tagLista.contains(alvo)) {
+        listaAberta = false;
+        atualizarLista();
+      }
+    });
+
+    desenharPilulas();
+    sincronizar();
   }
 </script>
