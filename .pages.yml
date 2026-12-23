@@ -11,11 +11,11 @@ content:
       template: "{primary}.mdx"
       field: false
     view:
-      fields: [nome, ordem, publicado]
+      fields: [nome, publicado]
       primary: nome
-      sort: [ordem, nome]
+      sort: [nome]
       default:
-        sort: ordem
+        sort: nome
         order: asc
     fields:
       - name: nome
@@ -31,9 +31,6 @@ content:
         label: Texto alternativo da foto
         type: string
         description: Descreva a peça para quem não enxerga a imagem.
-      - name: ordem
-        label: Ordem de exibição
-        type: number
       - name: publicado
         label: Publicado
         type: boolean
