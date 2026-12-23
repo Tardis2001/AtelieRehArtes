@@ -23,15 +23,20 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
         <p class="text-center text-base text-muted">Nenhuma peça publicada no momento.</p>
       ) : (
         <>
-          <div class="mx-auto mb-10 max-w-md">
-            <label for="catalogo-busca" class="sr-only">Pesquisar peças</label>
+          <div class="relative mx-auto mb-10 max-w-md">
             <input
               id="catalogo-busca"
               type="search"
-              placeholder="Pesquisar peças, ex.: bolsa, kit, toalha"
+              placeholder=" "
               autocomplete="off"
-              class="w-full rounded-full border border-plum/20 bg-cream px-5 py-3 text-sm text-ink placeholder:text-muted focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20"
+              class="peer w-full rounded-2xl border border-plum/30 bg-cream px-4 py-3.5 text-sm text-ink focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20"
             />
+            <label
+              for="catalogo-busca"
+              class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 rounded-md bg-cream px-1 text-sm text-muted transition-all duration-200 peer-focus:-top-1 peer-focus:text-xs peer-focus:font-bold peer-focus:text-plum peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs"
+            >
+              Pesquisar peças, ex.: bolsa, kit, toalha
+            </label>
           </div>
 
           <div id="catalogo-grid" class="grid gap-6 md:grid-cols-3 md:gap-5 xl:gap-7">
