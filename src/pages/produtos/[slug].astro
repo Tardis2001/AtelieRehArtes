@@ -1,0 +1,65 @@
+---
+import { getCollection } from "astro:content";
+import MainLayout from "../../layout/MainLayout.astro";
+import { whatsappUrl } from "../../utils/whatsapp";
+import { formatarPreco } from "../../utils/preco";
+
+export async function getStaticPaths() {
+  const produtos = await getCollection("produtos", ({ data }) => data.publicado);
+  return produtos.map((produto) => ({
+    params: { slug: produto.id },
+    props: { produto },
+  }));
+}
+
+const { produto } = Astro.props;
+const { nome, descricao, imagem, alt, preco, tags, mensagemWhatsapp } = produto.data;
+
+const precoFormatado = preco !== undefined ? formatarPreco(preco) : null;
+
+const productUrl = whatsappUrl(
+  mensagemWhatsapp ??
+    `Olá, Renata! Vi no site a peça "${nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
+);
+---
+
+<MainLayout>
+  <section class="bg-paper py-16 sm:py-20">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8">
+      <a href="/catalogo" class="text-sm font-bold text-plum-dark underline-offset-4 hover:underline">← Voltar ao catálogo</a>
+
+      <div class="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
+        <div class="overflow-hidden rounded-[1.75rem] border border-plum/10 bg-lilac shadow-[0_12px_35px_-28px_rgba(51,44,54,0.5)]">
+          <img src={imagem.src} alt={alt} width={imagem.width} height={imagem.height} class="aspect-[4/3] w-full object-cover" />
+        </div>
+
+        <div class="flex flex-col">
+          {tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Tags">
+              {tags.map((tag) => (
+                <li class="rounded-full border border-plum/30 bg-cream px-3 py-1 text-xs font-semibold text-ink">{tag}</li>
+              ))}
+            </ul>
+          )}
+
+          <h1 class="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{nome}</h1>
+
+          <p class="mt-4 text-base leading-7 text-muted">{descricao}</p>
+
+          {precoFormatado && (
+            <p class="mt-6 font-display text-2xl font-semibold text-plum-dark">{precoFormatado}</p>
+          )}
+
+          <a
+            href={productUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button-primary mt-8 self-start"
+          >
+            Consultar a peça pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>

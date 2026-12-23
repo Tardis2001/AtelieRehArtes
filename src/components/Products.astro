@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { whatsappUrl } from "../utils/whatsapp";
+import { formatarPreco } from "../utils/preco";
 
 const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
   .sort((a, b) => a.data.ordem - b.data.ordem);
@@ -18,7 +19,7 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
 
     <div class="grid gap-6 md:grid-cols-3 md:gap-5 xl:gap-7">
       {produtos.map((produto) => {
-        const { nome, descricao, imagem, alt, mensagemWhatsapp } = produto.data;
+        const { nome, descricao, imagem, alt, mensagemWhatsapp, preco } = produto.data;
         const productUrl = whatsappUrl(
           mensagemWhatsapp ??
             `Olá, Renata! Vi no site a peça "${nome}" e gostaria de saber mais sobre disponibilidade e personalização.`,
@@ -26,7 +27,7 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
 
         return (
           <article data-reveal class="product-card group flex flex-col overflow-hidden rounded-[1.75rem] border border-plum/10 bg-cream shadow-[0_12px_35px_-28px_rgba(51,44,54,0.5)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-30px_rgba(51,44,54,0.35)]">
-            <div class="relative overflow-hidden bg-lilac">
+            <a href={`/produtos/${produto.id}`} class="relative block overflow-hidden bg-lilac" aria-label={`Ver detalhes de ${nome}`}>
               <img
                 src={imagem.src}
                 alt={alt}
@@ -35,11 +36,12 @@ const produtos = (await getCollection("produtos", ({ data }) => data.publicado))
                 loading="lazy"
                 class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
-            </div>
+            </a>
 
             <div class="flex grow flex-col p-5 sm:p-6">
-              <h3 class="font-display text-xl font-bold text-ink">{nome}</h3>
+              <h3 class="font-display text-xl font-bold text-ink"><a href={`/produtos/${produto.id}`} class="no-underline text-inherit hover:underline">{nome}</a></h3>
               <p class="mt-2 grow text-sm leading-6 text-muted">{descricao}</p>
+              {preco !== undefined && <p class="mt-2 font-display text-lg font-semibold text-plum-dark">{formatarPreco(preco)}</p>}
               <a
                 href={productUrl}
                 target="_blank"
