@@ -1,0 +1,39 @@
+media:
+  input: src/assets/produtos
+  output: ../../assets/produtos
+
+content:
+  - name: produtos
+    label: Produtos
+    type: collection
+    path: src/content/produtos
+    filename:
+      template: "{primary}.mdx"
+      field: false
+    view:
+      fields: [nome, ordem, publicado]
+      primary: nome
+      sort: [ordem, nome]
+      default:
+        sort: ordem
+        order: asc
+    fields:
+      - name: nome
+        label: Nome
+        type: string
+      - name: descricao
+        label: Descrição
+        type: text
+      - name: imagem
+        label: Foto
+        type: image
+      - name: alt
+        label: Texto alternativo da foto
+        type: string
+        description: Descreva a peça para quem não enxerga a imagem.
+      - name: ordem
+        label: Ordem de exibição
+        type: number
+      - name: publicado
+        label: Publicado
+        type: boolean
